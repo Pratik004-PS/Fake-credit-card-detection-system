@@ -1,201 +1,119 @@
-# Enterprise Financial Fraud Detection System 🛡️
+# AI-Powered Credit Card Fraud Detection & Predictive Risk Analytics
 
-A production-ready, modular, and highly scalable machine learning pipeline for real-time and batch financial fraud detection. The system features advanced feature engineering, automated class imbalance handling, hyperparameter optimization with Optuna, explainable AI using SHAP, a FastAPI REST service, and a Streamlit dashboard.
-
----
-
-## 🚀 Key Features
-
-* **Dynamic Data Loader**: Automatically detects, validates, and downcasts transaction datasets (e.g. 493MB PaySim) to save up to 70% RAM.
-* **Domain Feature Engineering**: Extracts time features, balance discrepancies, merchant account indicators, and transactional velocity metrics.
-* **Balanced Re-sampling Engine**: Compares SMOTE, SMOTEENN, Random Under-Sampling, and Class Weights to select the optimal model.
-* **Multi-Model Classifier Registry**: Trains and logs Logistic Regression, Random Forest, XGBoost, LightGBM, and CatBoost using **MLflow**.
-* **Automated Hyperparameter Tuning**: Optimizes the best classifier with **Optuna** using Stratified K-Fold cross-validation.
-* **Threshold Optimizer**: Maximize F1-score to identify the optimal boundary for rare class detection.
-* **Explainable AI (XAI)**: Provides global beeswarm/bar SHAP value charts and computes local waterfall charts on individual predictions.
-* **High-Performance FastAPI Service**: Asynchronous endpoints for predictions, probabilities, batch CSV operations, and local SHAP explanations.
-* **Interactive Streamlit Dashboard**: Dark-themed UI with gauge charts, file uploaders, API testers, and SHAP visualizers.
-* **Docker Orchestration**: Containerized API and UI services deployable with a single Docker Compose command.
+An industry-standard **End-to-End Data Science, Machine Learning & Explainable AI (XAI)** project built on the **6.36-million-row PaySim Financial Transaction Dataset**. Prioritizes rigorous statistical profiling, anomaly auditing, domain-driven feature engineering, leakage-free validation, threshold optimization, business impact quantification, SHAP interpretability, and a 9-page dark-themed enterprise analytics dashboard.
 
 ---
 
-## 🛠️ Tech Stack
+## Executive Highlights (Empirically Verified)
 
-* **Language**: Python 3.12
-* **Machine Learning**: Scikit-Learn, XGBoost, LightGBM, CatBoost, Imbalanced-Learn, Optuna
-* **Data Science**: Pandas, NumPy
-* **Explainability**: SHAP
-* **Visualization**: Plotly, Matplotlib, Seaborn
-* **Backend**: FastAPI, Pydantic, Uvicorn
-* **Frontend**: Streamlit
-* **MLOps / Logging**: MLflow, Loguru / RotatingFileHandler
-* **Testing**: Pytest
-* **Deployment**: Docker, Docker Compose, GitHub Actions
+* **Dataset Scale & Quality**: Audited **6,362,620** transactions across **11** features (`0` missing values, `0` duplicates, `0` negative amounts). Numeric downcasting reduced memory footprint by **53.4%** (`533.97 MB → 248.78 MB`).
+* **Extreme Class Imbalance & Financial Exposure**: Only **8,213** transactions (**0.1291%**, `773.7:1` imbalance) are fraudulent, yet they represent **$12.06B** (**1.0535%**) of **$1.14T** total transaction volume because fraud median value (`$441,423`) is **~5.9×** higher than legitimate median (`$74,685`).
+* **Critical Empirical Discoveries**:
+  * **Channel Concentration**: **100%** of fraud occurs in `TRANSFER` (`4,097` frauds; `0.7688%` rate) and `CASH_OUT` (`4,116` frauds; `0.1840%` rate); `PAYMENT`, `CASH_IN`, `DEBIT`, and Merchant (`M*`) accounts have **0** frauds.
+  * **Overnight Risk Spike**: Fraud rate surges from **<0.09%** during daytime (`10:00–20:00`) to **22.30%** at `05:00` (`step % 24 == 5`) as legitimate volume drops overnight while fraud volume remains steady.
+  * **Account Draining Signature**: **97.55%** of fraudulent transactions completely empty the origin account (`newbalanceOrig == 0`) vs. **23.80%** of legitimate transactions.
+  * **Zero-Amount Fraud Anomaly**: All **16** zero-amount transactions (`amount == $0.00`) are confirmed fraudulent `CASH_OUT` cases—explicitly retained and encoded via `is_zero_amount` instead of blindly dropped.
+  * **Legacy Rule Failure**: PaySim's built-in `isFlaggedFraud` rule caught only **16 / 8,213** frauds (**0.19%** recall) on the full dataset and **0 / 77** on the held-out test split.
+* **Leakage-Free Champion Model**: **XGBoost** (`class_weights` selected via CV ablation over `SMOTE` and `original`, tuned via Optuna 5-Fold Stratified CV `PR-AUC = 0.99963`, Out-of-Fold threshold = `0.9833`) achieved **Precision = 1.0000, Recall = 1.0000, F1 = 1.0000, PR-AUC = 1.0000, MCC = 1.0000** on the 60,000-row held-out test set (`TP=77, FP=0, FN=0, TN=59,923`), preventing **$121.29M** (`100%`) of test fraud exposure.
 
 ---
 
-## 📂 Project Structure
+## Project Architecture
 
 ```text
-fraud-detection-system/
+Fake-credit-card-detection-system/
+├── config/config.yaml                   # Pipeline, feature, imbalance & model configs
 ├── data/
-│   ├── raw/                 # Raw dataset (paysim.csv)
-│   └── processed/           # Processed train/test splits
-├── config/
-│   └── config.yaml          # Pipeline configuration (hyperparameters, paths, features)
+│   ├── raw/                             # PaySim CSV (excluded from git)
+│   └── processed/                       # Stratified EDA sample (excluded from git)
 ├── src/
-│   ├── preprocessing/       # Data loader, type downcaster, preprocessor pipelines
-│   ├── feature_engineering/ # Time, balance error, and amount ratio extractions
-│   ├── models/              # Imbalance handlers, model baseline trainers, Optuna tuners
-│   ├── evaluation/          # Metrics, confusion matrices, ROC/PR curves, thresholds
-│   ├── explainability/      # SHAP global and local waterfall generators
-│   └── utils/               # Rotating file loggers
-├── api/                     # FastAPI REST server & Pydantic schemas
-├── dashboard/               # Multi-page Streamlit dashboard app
-├── tests/                   # pytest unit and integration tests
-├── artifacts/               # Saved models, pipelines, and evaluation plots
-├── logs/                    # Runtime log files
-├── Docker/                  # Dockerfiles and compose orchestrators
-├── requirements.txt         # Project dependencies
-├── README.md                # Project documentation
-├── .env                     # Local environment variables
-└── LICENSE                  # MIT License
+│   ├── preprocessing/
+│   │   ├── data_loader.py               # Memory downcasting & exact stratified sampling
+│   │   ├── data_understanding.py        # Full-dataset profiler & Data Dictionary generator
+│   │   ├── cleaner.py                   # Missing/duplicate/outlier/zero-amount audit & train-only imputer
+│   │   └── preprocessor.py              # Leakage-free ColumnTransformer (RobustScaler + StandardScaler + OHE)
+│   ├── eda/
+│   │   └── eda_analyzer.py              # Publication-grade EDA plots & statistical insights JSON
+│   ├── feature_engineering/
+│   │   ├── features.py                  # 20 domain-engineered features (batch DF + single dict)
+│   │   └── feature_selector.py          # Training-only VIF multicollinearity & Mutual Information ranking
+│   ├── models/
+│   │   ├── trainer.py                   # Imbalance ablation & 6-model Stratified 5-Fold CV benchmark
+│   │   └── tune.py                      # Optuna TPE tuning (CV PR-AUC) + Out-of-Fold threshold tuning
+│   ├── evaluation/
+│   │   └── evaluator.py                 # ROC/PR curves, Confusion Matrices, threshold sweep & business impact
+│   ├── explainability/
+│   │   └── explain.py                   # Global SHAP (bar/beeswarm) + local waterfalls & plain-English narratives
+│   └── utils/                           # Logging & standalone evaluation runner
+├── dashboard/
+│   ├── app.py                           # 9-page dark-themed Enterprise Streamlit & Plotly UI
+│   ├── pages_eda.py                     # Pages 1-4: Overview, Exploration, Cleaning, Feature Analysis
+│   ├── pages_ml.py                      # Pages 5-9: Detection, Batch, Evaluation, XAI, Analytics Report
+│   └── helpers.py                       # Standalone artifact caching, scoring & dark Plotly styling
+├── notebooks/
+│   └── 01_end_to_end_fraud_analytics.ipynb
+├── api/                                 # Optional lightweight FastAPI inference layer
+├── tests/                               # Unit & integration tests (pytest)
+├── artifacts/
+│   ├── eda/                             # 7 static EDA charts
+│   ├── evaluation/                      # Metrics JSON, CV/comparison CSVs, ROC/PR/CM/SHAP plots
+│   ├── models/                          # Saved preprocessor.joblib & best_model.joblib
+│   └── reports/                         # Data dictionary, dataset profile, VIF, MI, cleaning & ablation reports
+└── run_pipeline.py                      # Single-command End-to-End pipeline orchestrator
 ```
 
 ---
 
-## 📈 ML Pipeline Workflow
+## Model Benchmark & Selection Rationale
 
-```mermaid
-graph TD
-    A[Raw Dataset] --> B[Data Loader & Downcast]
-    B --> C[Feature Engineering]
-    C --> D[Stratified Train-Test Split]
-    D --> E[ColumnTransformer Scaling & OneHot]
-    E --> F[Class Imbalance Handling SMOTE]
-    F --> G[Baseline Classifier Evaluation]
-    G --> H[Optuna Hyperparameter Tuning]
-    H --> I[Decision Threshold Optimization]
-    I --> J[SHAP Global & Local Explanation]
-    J --> K[FastAPI + Streamlit Deployment]
-```
+All 6 classifiers were evaluated using **Stratified 5-Fold Cross-Validation** on the 240,000-row training split (`310` frauds) and tested on the untouched 60,000-row held-out test split (`77` frauds). *(Kernel RBF SVM was intentionally excluded because $O(n^2)$–$O(n^3)$ scaling is computationally prohibitive on 300k–6.36M rows and lacks native TreeSHAP support.)*
+
+| Model | CV F1 (Mean) | CV PR-AUC (Mean) | Test Precision | Test Recall | Test F1 | Test PR-AUC | Test ROC-AUC | Train+CV Time |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **XGBoost** *(Selected)* | **0.9968** | 0.9974 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 13.50s |
+| **LightGBM** | 0.9967 | 0.9969 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 12.46s |
+| **CatBoost** | 0.9952 | 0.9992 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 43.26s |
+| **Random Forest** | 0.9901 | **0.9999** | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 43.28s |
+| **Decision Tree** | 0.9463 | 0.9791 | 0.9277 | 1.0000 | 0.9625 | 0.9998 | 1.0000 | 24.81s |
+| **Logistic Regression** | 0.1041 | 0.6999 | 0.0527 | 1.0000 | 0.1001 | 0.6991 | 0.9986 | 93.82s |
+
+*Why `class_weights` over `SMOTE`?* When tested inside `imblearn.pipeline.Pipeline` (zero CV leakage), `class_weights` achieved higher Stratified CV F1 (`0.99677`) than both `original` (`0.99510`) and `SMOTE` (`0.99360`), avoiding synthetic boundary noise while out-of-fold threshold tuning (`0.9833`) corrected probability calibration shift.
 
 ---
 
-## ⚙️ Setup and Installation
+## Explainable AI (Top SHAP Fraud Drivers)
 
-### Prerequisite
-* Python 3.12
-* Docker (Optional, for containerized run)
+| Rank | Feature | Share of Total \|SHAP\| | Domain Meaning |
+| :---: | :--- | :---: | :--- |
+| 1 | `errorBalanceOrig` | **41.90%** | Origin balance reconciliation discrepancy (`newbalanceOrig + amount - oldbalanceOrg`) |
+| 2 | `is_account_drained` | **28.29%** | Origin account emptied to `$0.00` (`97.55%` of fraud vs. `23.80%` of legitimate) |
+| 3 | `balance_delta_orig` | **13.34%** | Net balance removed from origin account (`oldbalanceOrg - newbalanceOrig`) |
+| 4 | `amountOrigRatio` | **4.70%** | Fraction of origin balance moved (`~1.0` during account takeover drains) |
+| 5 | `amount` | **3.26%** | Transaction ticket size |
 
-### 1. Clone the repository and install dependencies
-```powershell
-# Clone the repository
-git clone <repository_url>
-cd fraud-detection-system
+---
 
-# Install dependencies
+## Quickstart
+
+### 1. Install Dependencies
+```bash
 pip install -r requirements.txt
 ```
 
-### 2. Move your Dataset
-Ensure that the simulation CSV file (`paysim.csv`) is at the root directory or placed inside `data/raw/`. The data loader will automatically detect and move it if it's in the root.
-
-### 3. Run the ML Pipeline
-```powershell
-# Run feature engineering, baseline training, and select the best model
-python -m src.models.trainer
-
-# Run Optuna hyperparameter optimization on the best model
-python -m src.models.tune
-```
-Upon completion, models and evaluation plots will be generated in `artifacts/models/` and `artifacts/evaluation/` respectively.
-
----
-
-## 🖥️ Running the Services
-
-### Running Locally
-
-1. **Start the FastAPI REST Server**:
-   ```powershell
-   uvicorn api.main:app --reload --port 8000
-   ```
-   * Open [http://localhost:8000/docs](http://localhost:8000/docs) to view the interactive Swagger API documentation.
-
-2. **Start the Streamlit Dashboard**:
-   ```powershell
-   streamlit run dashboard/app.py
-   ```
-   * Open [http://localhost:8501](http://localhost:8501) in your browser.
-
----
-
-### Running with Docker 🐳
-
-Deploy the complete containerized application stack (API and Streamlit) with a single command:
-```powershell
-docker-compose -f Docker/docker-compose.yml up --build
-```
-* **API Endpoints**: `http://localhost:8000`
-* **Streamlit UI**: `http://localhost:8501`
-
----
-
-## 🧪 Running Automated Tests
-
-Run the test suite to verify code functionality:
-```powershell
-# Run all tests
-pytest tests/ -v
-```
-
----
-
-## 📡 API Endpoints Documentation
-
-| Endpoint | Method | Description |
-| :--- | :--- | :--- |
-| `/` | GET | Return API operational status and loaded model version. |
-| `/health` | GET | Check service health (returns `healthy` or `degraded`). |
-| `/model-info` | GET | Return active model name, training strategy, and test metrics. |
-| `/predict` | POST | Assess a single transaction JSON and return binary prediction. |
-| `/predict-proba` | POST | Returns raw probability of fraud for a single transaction. |
-| `/feature-importance` | GET | Return global feature importances of the active classifier. |
-| `/shap` | POST | Generate SHAP value impacts for a single transaction. |
-| `/batch-predict` | POST | Takes an uploaded CSV file, executes predictions, and returns list. |
-
-### Prediction API Request Example
+### 2. Run the End-to-End Data Science Pipeline
+Place the PaySim CSV in `data/raw/` (either `paysim.csv` or Kaggle's `PS_20174392719_1491204439457_log.csv`) and run:
 ```bash
-curl -X 'POST' \
-  'http://localhost:8000/predict' \
-  -H 'accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{
-  "step": 1,
-  "type": "TRANSFER",
-  "amount": 181.0,
-  "nameOrig": "C130548614",
-  "oldbalanceOrg": 181.0,
-  "newbalanceOrig": 0.0,
-  "nameDest": "C553264065",
-  "oldbalanceDest": 0.0,
-  "newbalanceDest": 0.0
-}'
+python -m src.preprocessing.data_understanding
+python run_pipeline.py
 ```
 
----
+### 3. Launch the 9-Page Enterprise Streamlit Analytics Dashboard
+```bash
+streamlit run dashboard/app.py
+```
+Pages included: **1. Overview** · **2. Data Exploration** · **3. Data Cleaning** · **4. Feature Analysis** · **5. Fraud Detection** · **6. Batch Prediction** · **7. Model Evaluation** · **8. Explainable AI** · **9. Analytics Report**
 
-## 🧑‍💻 Code Quality Standards
-
-This project enforces clean code practices:
-* **Formatting**: checked with `black`
-* **Linting**: verified using `ruff`
-* **Types checking**: strict checks using `mypy`
-
-To format your code before pushing:
-```powershell
-black .
-isort .
-ruff check . --fix
+### 4. Run Automated Tests
+```bash
+python -m pytest tests/ -v
 ```

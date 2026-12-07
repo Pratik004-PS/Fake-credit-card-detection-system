@@ -1,23 +1,55 @@
 {
-    "best_threshold": 0.9970961809158325,
+    "model_name": "XGBoost",
+    "best_threshold": 0.9832934141159058,
+    "threshold_selection_method": "Stratified OOF Validation (zero test leakage)",
     "metrics_at_0.5": {
-        "accuracy": 0.9999833333333333,
+        "accuracy": 1.0,
         "precision": 1.0,
-        "recall": 0.987012987012987,
-        "f1": 0.9934640522875817,
-        "roc_auc": 0.9992533708302278,
-        "pr_auc": 0.9872951126956663,
-        "balanced_accuracy": 0.9935064935064934,
-        "mcc": 0.9934769830917921
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 0.9999999999999999,
+        "pr_auc": 1.0,
+        "balanced_accuracy": 1.0,
+        "mcc": 1.0
     },
     "metrics_at_opt": {
-        "accuracy": 0.9999833333333333,
+        "accuracy": 1.0,
         "precision": 1.0,
-        "recall": 0.987012987012987,
-        "f1": 0.9934640522875817,
-        "roc_auc": 0.9992533708302278,
-        "pr_auc": 0.9872951126956663,
-        "balanced_accuracy": 0.9935064935064934,
-        "mcc": 0.9934769830917921
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 0.9999999999999999,
+        "pr_auc": 1.0,
+        "balanced_accuracy": 1.0,
+        "mcc": 1.0
+    },
+    "confusion_matrix_0.5": {
+        "tn": 59923,
+        "fp": 0,
+        "fn": 0,
+        "tp": 77
+    },
+    "confusion_matrix_opt": {
+        "tn": 59923,
+        "fp": 0,
+        "fn": 0,
+        "tp": 77
+    },
+    "business_impact": {
+        "test_total_fraud_exposure": 121291392.2668457,
+        "fraud_dollars_prevented": 121291392.2668457,
+        "fraud_dollars_missed": 0.0,
+        "dollars_saved_pct": 100.0,
+        "false_positive_alerts": 0,
+        "false_negative_misses": 0,
+        "assumed_review_cost_per_fp": 15.0,
+        "estimated_fp_review_cost": 0.0,
+        "net_financial_benefit": 121291392.2668457
+    },
+    "legacy_rule_benchmark": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "caught_count": 0,
+        "missed_count": 77
     }
 }

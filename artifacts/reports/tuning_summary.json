@@ -1,0 +1,15 @@
+{
+  "model_name": "XGBoost",
+  "imbalance_strategy": "class_weights",
+  "best_params": {
+    "n_estimators": 225,
+    "max_depth": 7,
+    "learning_rate": 0.031674063118237505,
+    "subsample": 0.8542703315240835,
+    "colsample_bytree": 0.8777243706586128,
+    "min_child_weight": 1
+  },
+  "best_cv_pr_auc": 0.99963133640553,
+  "oof_best_threshold": 0.9832934141159058,
+  "oof_best_f1": 0.9983844910647013
+}

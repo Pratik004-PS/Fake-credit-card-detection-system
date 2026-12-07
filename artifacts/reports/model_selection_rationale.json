@@ -1,0 +1,14 @@
+{
+  "selected_models": [
+    "Logistic Regression: Fast linear benchmark highlighting non-linear boundaries in financial fraud.",
+    "Decision Tree: Interpretable rule baseline demonstrating single-tree splits on balance errors.",
+    "Random Forest: Parallel bagging ensemble capturing feature interactions without overfitting.",
+    "XGBoost: Regularized gradient boosting excelling on sparse/imbalanced tabular signals.",
+    "LightGBM: Histogram-based GBDT offering fast training on 300k\u20136M+ rows.",
+    "CatBoost: Symmetric oblivious-tree boosting strong on numerical-categorical interactions."
+  ],
+  "excluded_models": {
+    "Support Vector Machine (RBF Kernel)": "Excluded intentionally because kernel SVM scales O(n^2) to O(n^3) in training sample count (prohibitive on 300k\u20136.36M transactions), lacks native probability calibration without Platt scaling overhead, and cannot use fast TreeSHAP."
+  },
+  "selection_objective": "PR-AUC (Average Precision) as primary ranking metric paired with F1-Score and Recall."
+}

@@ -4,7 +4,7 @@ from typing import List, Dict, Any, Optional
 class TransactionInput(BaseModel):
     step: int = Field(..., description="Hour of the simulation transaction (1-744)", ge=0)
     type: str = Field(..., description="Type of transaction (PAYMENT, TRANSFER, CASH_OUT, DEBIT, CASH_IN)")
-    amount: float = Field(..., description="Transaction amount in local currency", gt=0)
+    amount: float = Field(..., description="Transaction amount in local currency", ge=0)
     nameOrig: str = Field(..., description="ID of customer initiating transaction")
     oldbalanceOrg: float = Field(..., description="Original balance before transaction", ge=0)
     newbalanceOrig: float = Field(..., description="New balance after transaction", ge=0)

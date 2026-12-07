@@ -1,59 +1,52 @@
-import os
-import pandas as pd
-from src.preprocessing.data_loader import DataLoader
-from src.feature_engineering.features import FeatureEngineer
-from src.preprocessing.preprocessor import DataPreprocessor
+"""
+src/utils/evaluate_and_explain.py
+---------------------------------
+Standalone helper to run evaluation and SHAP explainability on existing trained artifacts.
+"""
+
+import numpy as np
+
 from src.evaluation.evaluator import ModelEvaluator
 from src.explainability.explain import FraudExplainer
+from src.feature_engineering.features import FeatureEngineer
+from src.preprocessing.cleaner import DataCleaner
+from src.preprocessing.data_loader import DataLoader
+from src.preprocessing.preprocessor import DataPreprocessor
 from src.utils.logger import get_logger
 
 logger = get_logger("evaluate_and_explain")
 
-def main():
-    logger.info("Initializing evaluation and explainability workflow...")
-    
-    # 1. Load Data
+
+def main() -> None:
+    logger.info("Running evaluation and SHAP explainability workflow...")
+
     loader = DataLoader()
     raw_df = loader.load_data()
-    
-    # 2. Feature Engineering
+    cleaned_df, _ = DataCleaner().audit_and_clean(raw_df, save_report=False)
+
     fe = FeatureEngineer()
-    engineered_df = fe.transform_df(raw_df)
-    
-    # 3. Preprocess
+    engineered_df = fe.transform_df(cleaned_df)
+
     prep = DataPreprocessor()
-    X_train, X_test, y_train, y_test = prep.split_data(engineered_df)
-    
-    # Load fitted pipeline
+    _, X_test, _, y_test = prep.split_data(engineered_df)
+    raw_test_df = cleaned_df.loc[X_test.index].copy()
+
     prep.load_pipeline()
     X_test_trans = prep.transform(X_test)
-    
-    # 4. Evaluate Final Model
+
     evaluator = ModelEvaluator()
-    evaluator.evaluate(X_test_trans, y_test)
-    
-    # 5. Generate SHAP Plots
+    evaluator.evaluate(X_test_trans, y_test, raw_test_df=raw_test_df)
+
     explainer = FraudExplainer()
-    # Compute on a representative sample of test set (e.g. 500 rows) to calculate SHAP values quickly
-    logger.info("Calculating SHAP values for test set samples...")
-    test_sample_size = min(500, len(X_test_trans))
-    
-    # Stratify sample the test set for SHAP to preserve class ratio
-    test_df_tmp = pd.DataFrame(X_test_trans)
-    test_df_tmp['target'] = y_test.values
-    
-    grouped = test_df_tmp.groupby('target', group_keys=False)
-    frac = test_sample_size / len(test_df_tmp)
-    shap_sample = grouped.apply(lambda x: x.sample(frac=frac, random_state=42))
-    
-    # Trim to exact size if needed
-    if len(shap_sample) != test_sample_size:
-        shap_sample = shap_sample.sample(n=test_sample_size, random_state=42)
-        
-    X_shap_sample = shap_sample.drop(columns=['target']).values
-    
-    explainer.save_global_importance_plots(X_shap_sample, prep.feature_names_out_)
-    logger.info("Evaluation and Explainability assets generated successfully!")
+    fraud_idx = np.where(y_test.values == 1)[0]
+    legit_idx = np.where(y_test.values == 0)[0]
+    rng = np.random.default_rng(42)
+    sample_legit = rng.choice(legit_idx, size=min(800, len(legit_idx)), replace=False)
+    shap_idx = np.concatenate([fraud_idx, sample_legit])
+    explainer.save_global_importance_plots(X_test_trans[shap_idx], prep.feature_names_out_)
+
+    logger.info("Evaluation and SHAP assets generated successfully!")
+
 
 if __name__ == "__main__":
     main()

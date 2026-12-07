@@ -1,0 +1,4 @@
+Strategy,CV_PR_AUC_Mean,CV_F1_Mean,Test_Precision,Test_Recall,Test_F1,Test_PR_AUC
+original,0.99715,0.9951,1.0,1.0,1.0,1.0
+class_weights,0.99744,0.99677,1.0,1.0,1.0,1.0
+smote,0.9999,0.9936,1.0,1.0,1.0,1.0
