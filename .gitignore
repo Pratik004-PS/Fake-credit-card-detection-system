@@ -53,3 +53,5 @@ htmlcov/
 .idea/
 *.swp
 *.swo
+
+catboost_info/
