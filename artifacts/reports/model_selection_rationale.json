@@ -10,5 +10,5 @@
   "excluded_models": {
     "Support Vector Machine (RBF Kernel)": "Excluded intentionally because kernel SVM scales O(n^2) to O(n^3) in training sample count (prohibitive on 300k\u20136.36M transactions), lacks native probability calibration without Platt scaling overhead, and cannot use fast TreeSHAP."
   },
-  "selection_objective": "PR-AUC (Average Precision) as primary ranking metric paired with F1-Score and Recall."
+  "selection_objective": "Stratified 5-Fold CV F1-Score (balancing Precision & Recall on imbalanced fraud) with CV PR-AUC as tie-breaker."
 }
