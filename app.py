@@ -11,7 +11,7 @@ trained artifacts are not yet present.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 import numpy as np
 import pandas as pd
@@ -22,7 +22,6 @@ from eda import (
     compute_amount_summary_by_class,
     compute_class_feature_comparison,
     compute_hourly_trends,
-    compute_iqr_outlier_summary,
 )
 from utils.helpers import (
     ALL_COLUMNS,

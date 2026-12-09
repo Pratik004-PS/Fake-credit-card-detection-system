@@ -28,7 +28,6 @@ from sklearn.metrics import (
 
 from utils.helpers import (
     FEATURE_COLUMNS,
-    MODELS_DIR,
     ensure_models_dir,
     save_json_artifact,
     unwrap_final_estimator,

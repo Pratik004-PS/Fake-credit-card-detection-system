@@ -47,7 +47,6 @@ from model_evaluation import (
 )
 from preprocessing import preprocess_dataset
 from utils.helpers import (
-    MODELS_DIR,
     ensure_models_dir,
     load_dataset,
 )

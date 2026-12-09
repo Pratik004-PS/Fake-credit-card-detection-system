@@ -21,8 +21,6 @@ import pandas as pd
 from utils.helpers import (
     ALL_COLUMNS,
     FEATURE_COLUMNS,
-    MODELS_DIR,
-    PCA_FEATURES,
     TARGET_COLUMN,
     ensure_models_dir,
     load_dataset,

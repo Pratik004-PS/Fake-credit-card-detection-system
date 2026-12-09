@@ -7,7 +7,7 @@ Uses a consistent dark-navy aesthetic with electric blue and cyan accents.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import numpy as np
 import pandas as pd
