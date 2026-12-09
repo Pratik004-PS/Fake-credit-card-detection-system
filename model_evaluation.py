@@ -8,7 +8,7 @@ model selection module for imbalanced credit card fraud detection.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -34,7 +34,7 @@ from utils.helpers import (
 )
 
 
-def _downsample_curve(x: np.ndarray, y: np.ndarray, max_points: int = 150) -> Tuple[List[float], List[float]]:
+def _downsample_curve(x: np.ndarray, y: np.ndarray, max_points: int = 150) -> tuple[list[float], list[float]]:
     """Downsample curve coordinates uniformly for lightweight JSON storage."""
     if len(x) <= max_points:
         return [round(float(v), 5) for v in x], [round(float(v), 5) for v in y]
@@ -56,9 +56,9 @@ def compute_threshold_sweep(
     y_true: np.ndarray,
     y_prob: np.ndarray,
     model_name: str,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Evaluate precision, recall, F1, and alert counts across probability thresholds."""
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for thr in np.round(np.arange(0.05, 0.96, 0.05), 2):
         y_pred = (y_prob >= thr).astype(int)
         tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
@@ -84,9 +84,9 @@ def evaluate_single_model(
     model: Any,
     X_test: np.ndarray,
     y_test: np.ndarray,
-    cv_summary: Optional[Dict[str, float]] = None,
+    cv_summary: dict[str, float] | None = None,
     train_seconds: float = 0.0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Compute full held-out test evaluation metrics, curves, and reports for one model."""
     y_prob = _predict_scores(model, X_test)
     y_pred = (y_prob >= 0.5).astype(int)
@@ -187,7 +187,7 @@ def compute_global_feature_importance(
                 if arr.ndim == 3:
                     arr = arr[:, :, 1]
             shap_mean = np.abs(arr).mean(axis=0)
-    except Exception:
+    except (ImportError, TypeError, ValueError, RuntimeError, AttributeError):
         shap_mean = np.zeros(n_features, dtype=float)
 
     # Choose primary normalized importance
@@ -209,7 +209,7 @@ def compute_global_feature_importance(
     return df_imp
 
 
-def select_best_model(evaluations: Dict[str, Dict[str, Any]]) -> Tuple[str, Dict[str, Any]]:
+def select_best_model(evaluations: dict[str, dict[str, Any]]) -> tuple[str, dict[str, Any]]:
     """
     Select the best classifier based on PR-AUC (primary metric for imbalanced fraud detection),
     breaking ties with F1-score and Fraud Recall.
@@ -228,13 +228,13 @@ def select_best_model(evaluations: Dict[str, Dict[str, Any]]) -> Tuple[str, Dict
 
 
 def save_evaluation_artifacts(
-    evaluations: Dict[str, Dict[str, Any]],
+    evaluations: dict[str, dict[str, Any]],
     best_model_name: str,
     best_model: Any,
     X_test: np.ndarray,
     y_test: np.ndarray,
-    models_dir: Optional[Path] = None,
-) -> Dict[str, Any]:
+    models_dir: Path | None = None,
+) -> dict[str, Any]:
     """Persist evaluation JSON, model comparison CSV, threshold CSV, and feature importance CSV."""
     out_dir = ensure_models_dir(models_dir)
 
@@ -243,7 +243,7 @@ def save_evaluation_artifacts(
     )
     comparison_df.to_csv(out_dir / "model_comparison.csv", index=False)
 
-    all_thresholds: List[Dict[str, Any]] = []
+    all_thresholds: list[dict[str, Any]] = []
     for ev in evaluations.values():
         all_thresholds.extend(ev["threshold_sweep"])
     threshold_df = pd.DataFrame(all_thresholds)
@@ -257,7 +257,7 @@ def save_evaluation_artifacts(
     imp_df = compute_global_feature_importance(best_model, X_test, y_test)
     imp_df.to_csv(out_dir / "feature_importance.csv", index=False)
 
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         "best_model": best_model_name,
         "selection_criterion": (
             "Ranked primarily by Held-Out Average Precision (PR-AUC), with F1-Score and Fraud Recall "
@@ -265,7 +265,7 @@ def save_evaluation_artifacts(
             "under extreme class imbalance."
         ),
         "recommended_threshold": recommended_threshold,
-        "test_total": int(len(y_test)),
+        "test_total": len(y_test),
         "test_genuine": int((y_test == 0).sum()),
         "test_fraud": int((y_test == 1).sum()),
         "models": evaluations,

@@ -11,7 +11,7 @@ trained artifacts are not yet present.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -168,37 +168,37 @@ def get_model_artifacts():
 
 
 @st.cache_data(ttl=600)
-def get_full_dataset() -> Optional[pd.DataFrame]:
+def get_full_dataset() -> pd.DataFrame | None:
     return load_dataset()
 
 
 @st.cache_data(ttl=600)
-def get_sample_dataset() -> Optional[pd.DataFrame]:
+def get_sample_dataset() -> pd.DataFrame | None:
     return load_csv_artifact("sample_transactions.csv")
 
 
 @st.cache_data(ttl=600)
-def get_eda_summary() -> Optional[Dict[str, Any]]:
+def get_eda_summary() -> dict[str, Any] | None:
     return load_json_artifact("eda_summary.json")
 
 
 @st.cache_data(ttl=600)
-def get_preprocessing_summary() -> Optional[Dict[str, Any]]:
+def get_preprocessing_summary() -> dict[str, Any] | None:
     return load_json_artifact("preprocessing_summary.json")
 
 
 @st.cache_data(ttl=600)
-def get_comparison_df() -> Optional[pd.DataFrame]:
+def get_comparison_df() -> pd.DataFrame | None:
     return load_csv_artifact("model_comparison.csv")
 
 
 @st.cache_data(ttl=600)
-def get_threshold_df() -> Optional[pd.DataFrame]:
+def get_threshold_df() -> pd.DataFrame | None:
     return load_csv_artifact("threshold_analysis.csv")
 
 
 @st.cache_data(ttl=600)
-def get_feature_importance_df() -> Optional[pd.DataFrame]:
+def get_feature_importance_df() -> pd.DataFrame | None:
     return load_csv_artifact("feature_importance.csv")
 
 
@@ -232,7 +232,7 @@ def render_insight(text: str) -> None:
     st.markdown(f'<div class="insight-box">{text}</div>', unsafe_allow_html=True)
 
 
-def get_active_dataframe() -> tuple[Optional[pd.DataFrame], bool]:
+def get_active_dataframe() -> tuple[pd.DataFrame | None, bool]:
     """
     Return (dataframe, is_full_dataset).
     Uses data/creditcard.csv locally if present, otherwise falls back to
@@ -734,8 +734,8 @@ def render_page_fraud_prediction() -> None:
         horizontal=True,
     )
 
-    tx_df: Optional[pd.DataFrame] = None
-    actual_label: Optional[int] = None
+    tx_df: pd.DataFrame | None = None
+    actual_label: int | None = None
 
     if input_mode == "Select Sample Transaction from Dataset":
         if sample_df is None or len(sample_df) == 0:
@@ -765,7 +765,7 @@ def render_page_fraud_prediction() -> None:
                 st.dataframe(tx_df, use_container_width=True, hide_index=True)
     else:
         st.markdown("Enter values for `Time`, `Amount`, and PCA components `V1`–`V28`:")
-        values: Dict[str, float] = {}
+        values: dict[str, float] = {}
         c_top1, c_top2 = st.columns(2)
         with c_top1:
             values["Time"] = st.number_input("Time (seconds elapsed)", value=45000.0, step=100.0)
@@ -865,7 +865,7 @@ def render_page_batch() -> None:
 
     try:
         raw_upload = pd.read_csv(uploaded)
-    except Exception as exc:
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError, ValueError, OSError) as exc:
         st.error(f"Unable to read CSV file: {exc}")
         return
 
@@ -889,7 +889,7 @@ def render_page_batch() -> None:
     out_df["Predicted_Class"] = preds
     out_df["Prediction_Label"] = np.where(preds == 1, "Fraudulent", "Genuine")
 
-    total_proc = int(len(out_df))
+    total_proc = len(out_df)
     fraud_cnt = int((preds == 1).sum())
     genuine_cnt = total_proc - fraud_cnt
     fraud_pct = (fraud_cnt / total_proc) * 100.0 if total_proc > 0 else 0.0
@@ -950,7 +950,7 @@ def render_page_insights() -> None:
             top_feats_str = ", ".join(f"{x['feature']} ({x['correlation']:+.3f})" for x in top_corrs)
             amt_c = eda_summary["amount_by_class"]
             st.markdown(
-                f"""
+                rf"""
 - **Extreme Class Imbalance:** Only **{c['fraud_count']:,}** of **{c['n_rows']:,}** transactions (**{c['fraud_percentage']:.4f}%**) are fraudulent.
 - **Duplicate & Missing Audit:** **{c['total_missing']:,}** missing values and **{c['duplicate_rows']:,}** duplicate rows detected and handled before splitting.
 - **Amount Skew:** Genuine median amount is **\${amt_c['Genuine']['median']:.2f}** vs. Fraudulent median **\${amt_c['Fraudulent']['median']:.2f}**, with extreme upper tails in both classes.

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 import joblib
 import numpy as np
@@ -48,10 +48,10 @@ class PreprocessedData:
     X_train_smote: np.ndarray
     y_train_smote: np.ndarray
     scaler: StandardScaler
-    summary: Dict[str, Any]
+    summary: dict[str, Any]
 
 
-PREPROCESSING_RATIONALE: Dict[str, str] = {
+PREPROCESSING_RATIONALE: dict[str, str] = {
     "missing_values": (
         "Tree-based and linear estimators require finite numeric inputs. Any missing values "
         "must be imputed using statistics (median) computed solely on the training split to avoid data leakage."
@@ -86,7 +86,7 @@ def preprocess_dataset(
     test_size: float = 0.2,
     random_state: int = 42,
     apply_smote_summary: bool = True,
-    models_dir: Optional[Path] = None,
+    models_dir: Path | None = None,
 ) -> PreprocessedData:
     """
     Execute the complete leakage-free preprocessing pipeline and persist
@@ -99,7 +99,7 @@ def preprocess_dataset(
     out_dir = ensure_models_dir(models_dir)
 
     # 1. Missing value audit
-    raw_rows = int(len(df))
+    raw_rows = len(df)
     missing_by_col = {col: int(df[col].isna().sum()) for col in FEATURE_COLUMNS + [TARGET_COLUMN]}
     total_missing = int(sum(missing_by_col.values()))
 
@@ -110,7 +110,7 @@ def preprocess_dataset(
     # 2. Duplicate audit & removal BEFORE splitting to prevent train-test leakage
     duplicate_rows = int(work_df.duplicated().sum())
     work_df = work_df.drop_duplicates().reset_index(drop=True)
-    rows_after_dedup = int(len(work_df))
+    rows_after_dedup = len(work_df)
 
     # 3. IQR outlier audit on cleaned dataset
     iqr_report = compute_iqr_outlier_summary(work_df, columns=["Time", "Amount", "V1", "V4", "V10", "V12", "V14", "V17"])
@@ -187,7 +187,7 @@ def preprocess_dataset(
     smote_genuine = int((y_train_smote == 0).sum())
     smote_fraud = int((y_train_smote == 1).sum())
 
-    summary: Dict[str, Any] = {
+    summary: dict[str, Any] = {
         "raw_rows": raw_rows,
         "total_missing": total_missing,
         "missing_by_column": missing_by_col,
@@ -199,11 +199,11 @@ def preprocess_dataset(
         "scaling_before": before_scaling,
         "scaling_after": after_scaling,
         "split_distribution": {
-            "train_total": int(len(y_train)),
+            "train_total": len(y_train),
             "train_genuine": train_genuine,
             "train_fraud": train_fraud,
             "train_fraud_pct": round((train_fraud / len(y_train)) * 100.0, 4),
-            "test_total": int(len(y_test)),
+            "test_total": len(y_test),
             "test_genuine": test_genuine,
             "test_fraud": test_fraud,
             "test_fraud_pct": round((test_fraud / len(y_test)) * 100.0, 4),

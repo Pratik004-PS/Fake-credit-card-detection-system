@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import joblib
 import numpy as np
@@ -19,20 +19,20 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_ROOT / "data" / "creditcard.csv"
 MODELS_DIR = PROJECT_ROOT / "models"
 
-PCA_FEATURES: List[str] = [f"V{i}" for i in range(1, 29)]
-FEATURE_COLUMNS: List[str] = ["Time"] + PCA_FEATURES + ["Amount"]
+PCA_FEATURES: list[str] = [f"V{i}" for i in range(1, 29)]
+FEATURE_COLUMNS: list[str] = ["Time"] + PCA_FEATURES + ["Amount"]
 TARGET_COLUMN: str = "Class"
-ALL_COLUMNS: List[str] = FEATURE_COLUMNS + [TARGET_COLUMN]
+ALL_COLUMNS: list[str] = FEATURE_COLUMNS + [TARGET_COLUMN]
 
 
-def ensure_models_dir(models_dir: Optional[Path] = None) -> Path:
+def ensure_models_dir(models_dir: Path | None = None) -> Path:
     """Create and return the models directory path."""
     target = Path(models_dir) if models_dir else MODELS_DIR
     target.mkdir(parents=True, exist_ok=True)
     return target
 
 
-def get_dataset_path(custom_path: Optional[str | Path] = None) -> Path:
+def get_dataset_path(custom_path: str | Path | None = None) -> Path:
     """Resolve dataset path relative to project root."""
     if custom_path is not None:
         p = Path(custom_path)
@@ -40,15 +40,15 @@ def get_dataset_path(custom_path: Optional[str | Path] = None) -> Path:
     return DATA_PATH
 
 
-def dataset_exists(custom_path: Optional[str | Path] = None) -> bool:
+def dataset_exists(custom_path: str | Path | None = None) -> bool:
     """Return True if the European Credit Card CSV exists on disk."""
     return get_dataset_path(custom_path).is_file()
 
 
 def load_dataset(
-    custom_path: Optional[str | Path] = None,
-    nrows: Optional[int] = None,
-) -> Optional[pd.DataFrame]:
+    custom_path: str | Path | None = None,
+    nrows: int | None = None,
+) -> pd.DataFrame | None:
     """
     Load the European Credit Card Fraud Detection CSV safely.
     Returns None if the file is missing rather than crashing.
@@ -60,7 +60,7 @@ def load_dataset(
     return df
 
 
-def validate_dataset_schema(df: pd.DataFrame, require_target: bool = True) -> Tuple[bool, List[str]]:
+def validate_dataset_schema(df: pd.DataFrame, require_target: bool = True) -> tuple[bool, list[str]]:
     """
     Validate that a DataFrame contains the expected European Credit Card columns.
     Returns (is_valid, missing_columns).
@@ -70,7 +70,7 @@ def validate_dataset_schema(df: pd.DataFrame, require_target: bool = True) -> Tu
     return len(missing) == 0, missing
 
 
-def validate_inference_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, List[str]]:
+def validate_inference_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
     """
     Validate and clean an uploaded DataFrame for batch prediction.
 
@@ -79,7 +79,7 @@ def validate_inference_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Dat
         invalid_df: Rows rejected due to missing values or non-numeric entries.
         errors: Human-readable validation warnings/errors.
     """
-    errors: List[str] = []
+    errors: list[str] = []
     is_valid, missing_cols = validate_dataset_schema(df, require_target=False)
     if not is_valid:
         errors.append(f"Missing required feature columns: {', '.join(missing_cols)}")
@@ -102,7 +102,7 @@ def validate_inference_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Dat
     return valid_df, invalid_df, errors
 
 
-def load_json_artifact(filename: str, models_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+def load_json_artifact(filename: str, models_dir: Path | None = None) -> dict[str, Any] | None:
     """Load a JSON artifact from models/ if present."""
     path = (Path(models_dir) if models_dir else MODELS_DIR) / filename
     if not path.is_file():
@@ -111,7 +111,7 @@ def load_json_artifact(filename: str, models_dir: Optional[Path] = None) -> Opti
         return json.load(f)
 
 
-def load_csv_artifact(filename: str, models_dir: Optional[Path] = None) -> Optional[pd.DataFrame]:
+def load_csv_artifact(filename: str, models_dir: Path | None = None) -> pd.DataFrame | None:
     """Load a CSV artifact from models/ if present."""
     path = (Path(models_dir) if models_dir else MODELS_DIR) / filename
     if not path.is_file():
@@ -119,7 +119,7 @@ def load_csv_artifact(filename: str, models_dir: Optional[Path] = None) -> Optio
     return pd.read_csv(path)
 
 
-def save_json_artifact(data: Dict[str, Any], filename: str, models_dir: Optional[Path] = None) -> Path:
+def save_json_artifact(data: dict[str, Any], filename: str, models_dir: Path | None = None) -> Path:
     """Save a dictionary as formatted JSON inside models/."""
     out_dir = ensure_models_dir(models_dir)
     path = out_dir / filename
@@ -129,8 +129,8 @@ def save_json_artifact(data: Dict[str, Any], filename: str, models_dir: Optional
 
 
 def load_model_bundle(
-    models_dir: Optional[Path] = None,
-) -> Tuple[Optional[Any], Optional[Any], Optional[Dict[str, Any]]]:
+    models_dir: Path | None = None,
+) -> tuple[Any | None, Any | None, dict[str, Any] | None]:
     """
     Load saved best_model.joblib, scaler.joblib, and evaluation_results.json.
     Handles missing files gracefully by returning None for missing components.
@@ -174,8 +174,8 @@ def explain_single_prediction(
     model: Any,
     scaler: Any,
     transaction_df: pd.DataFrame,
-    background_df: Optional[pd.DataFrame] = None,
-) -> Tuple[pd.DataFrame, str]:
+    background_df: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, str]:
     """
     Compute local feature contributions for a single transaction.
 
@@ -192,7 +192,7 @@ def explain_single_prediction(
     X_scaled = scaler.transform(X_ordered) if scaler is not None else X_ordered.to_numpy()
     estimator = unwrap_final_estimator(model)
 
-    contributions: Optional[np.ndarray] = None
+    contributions: np.ndarray | None = None
     method_label = "Feature Attribution"
 
     try:
@@ -222,7 +222,7 @@ def explain_single_prediction(
             arr = np.asarray(shap_vals, dtype=float)
             contributions = arr[0] if arr.ndim == 2 else arr
             method_label = "SHAP LinearExplainer"
-    except Exception:
+    except (ImportError, TypeError, ValueError, RuntimeError, AttributeError):
         contributions = None
 
     if contributions is None:

@@ -1,0 +1,12 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+# Legacy PaySim files pending cleanup from the previous repository layout
+extend-exclude = [
+    "api",
+    "dashboard",
+    "notebooks",
+    "src",
+    "tests",
+    "run_pipeline.py",
+]

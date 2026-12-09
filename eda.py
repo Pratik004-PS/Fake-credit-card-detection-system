@@ -13,7 +13,7 @@ locally and when deployed on Render without the 150 MB raw CSV.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -29,13 +29,13 @@ from utils.helpers import (
 )
 
 
-def collect_data_summary(df: pd.DataFrame) -> Dict[str, Any]:
+def collect_data_summary(df: pd.DataFrame) -> dict[str, Any]:
     """Compute Data Collection metadata: shape, dtypes, missing values, duplicates, head/tail."""
     missing_per_col = {col: int(df[col].isna().sum()) for col in df.columns}
     dtypes = {col: str(df[col].dtype) for col in df.columns}
     duplicate_count = int(df.duplicated().sum())
 
-    total_rows = int(len(df))
+    total_rows = len(df)
     fraud_count = int((df[TARGET_COLUMN] == 1).sum())
     genuine_count = int((df[TARGET_COLUMN] == 0).sum())
     fraud_pct = float((fraud_count / total_rows) * 100.0) if total_rows > 0 else 0.0
@@ -63,7 +63,7 @@ def collect_data_summary(df: pd.DataFrame) -> Dict[str, Any]:
     }
 
 
-def compute_hourly_trends(df: pd.DataFrame) -> List[Dict[str, Any]]:
+def compute_hourly_trends(df: pd.DataFrame) -> list[dict[str, Any]]:
     """Aggregate genuine and fraudulent transaction counts and fraud rate by hour."""
     hours = (df["Time"] // 3600).astype(int)
     grouped = (
@@ -79,14 +79,14 @@ def compute_hourly_trends(df: pd.DataFrame) -> List[Dict[str, Any]]:
     return grouped.round(4).to_dict(orient="records")
 
 
-def compute_amount_summary_by_class(df: pd.DataFrame) -> Dict[str, Dict[str, float]]:
+def compute_amount_summary_by_class(df: pd.DataFrame) -> dict[str, dict[str, float]]:
     """Compute exact Amount distribution statistics split by Class (0 vs 1)."""
-    result: Dict[str, Dict[str, float]] = {}
+    result: dict[str, dict[str, float]] = {}
     for cls_val, label in [(0, "Genuine"), (1, "Fraudulent")]:
         series = df.loc[df[TARGET_COLUMN] == cls_val, "Amount"]
         q = series.quantile([0.0, 0.25, 0.50, 0.75, 0.95, 0.99, 1.0])
         result[label] = {
-            "count": int(len(series)),
+            "count": len(series),
             "mean": round(float(series.mean()), 4),
             "std": round(float(series.std()), 4),
             "min": round(float(q.loc[0.0]), 4),
@@ -100,10 +100,10 @@ def compute_amount_summary_by_class(df: pd.DataFrame) -> Dict[str, Dict[str, flo
     return result
 
 
-def compute_iqr_outlier_summary(df: pd.DataFrame, columns: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+def compute_iqr_outlier_summary(df: pd.DataFrame, columns: list[str] | None = None) -> list[dict[str, Any]]:
     """Compute IQR outlier bounds and counts for numeric features."""
     cols = columns if columns is not None else FEATURE_COLUMNS
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     n = len(df)
     for col in cols:
         q1 = float(df[col].quantile(0.25))
@@ -131,11 +131,11 @@ def compute_iqr_outlier_summary(df: pd.DataFrame, columns: Optional[List[str]] =
     return rows
 
 
-def compute_class_feature_comparison(df: pd.DataFrame) -> List[Dict[str, Any]]:
+def compute_class_feature_comparison(df: pd.DataFrame) -> list[dict[str, Any]]:
     """Compare mean and median values between Genuine (0) and Fraudulent (1) transactions."""
     genuine = df[df[TARGET_COLUMN] == 0]
     fraud = df[df[TARGET_COLUMN] == 1]
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for col in FEATURE_COLUMNS:
         g_mean = float(genuine[col].mean())
         f_mean = float(fraud[col].mean())
@@ -181,9 +181,9 @@ def create_stratified_sample(
 
 
 def run_eda(
-    dataset_path: Optional[str | Path] = None,
-    models_dir: Optional[Path] = None,
-) -> Dict[str, Any]:
+    dataset_path: str | Path | None = None,
+    models_dir: Path | None = None,
+) -> dict[str, Any]:
     """Run full EDA on creditcard.csv and persist summary artifacts under models/."""
     df = load_dataset(dataset_path)
     if df is None:
@@ -204,7 +204,7 @@ def run_eda(
         .sort_values(key=lambda s: s.abs(), ascending=False)
     )
 
-    eda_payload: Dict[str, Any] = {
+    eda_payload: dict[str, Any] = {
         "collection": collection_summary,
         "hourly_trends": compute_hourly_trends(df),
         "amount_by_class": compute_amount_summary_by_class(df),

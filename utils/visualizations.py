@@ -7,7 +7,7 @@ Uses a consistent dark-navy aesthetic with electric blue and cyan accents.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -30,19 +30,19 @@ AMBER = "#F59E0B"
 def apply_dark_navy_theme(fig: go.Figure, title: str = "", height: int = 420) -> go.Figure:
     """Apply consistent FraudShield AI dark-navy theme to a Plotly figure."""
     fig.update_layout(
-        title=dict(text=title, font=dict(size=16, color="#F8FAFC", family="Inter, sans-serif")),
+        title={"text": title, "font": {"size": 16, "color": "#F8FAFC", "family": "Inter, sans-serif"}},
         paper_bgcolor=NAVY_BG,
         plot_bgcolor=PANEL_BG,
-        font=dict(color=TEXT_COLOR, family="Inter, sans-serif", size=12),
+        font={"color": TEXT_COLOR, "family": "Inter, sans-serif", "size": 12},
         height=height,
-        margin=dict(l=45, r=25, t=55, b=45),
-        legend=dict(
-            bgcolor="rgba(11, 17, 32, 0.65)",
-            bordercolor="rgba(56, 189, 248, 0.25)",
-            borderwidth=1,
-        ),
-        xaxis=dict(gridcolor=GRID_COLOR, zerolinecolor="rgba(148, 163, 184, 0.2)"),
-        yaxis=dict(gridcolor=GRID_COLOR, zerolinecolor="rgba(148, 163, 184, 0.2)"),
+        margin={"l": 45, "r": 25, "t": 55, "b": 45},
+        legend={
+            "bgcolor": "rgba(11, 17, 32, 0.65)",
+            "bordercolor": "rgba(56, 189, 248, 0.25)",
+            "borderwidth": 1,
+        },
+        xaxis={"gridcolor": GRID_COLOR, "zerolinecolor": "rgba(148, 163, 184, 0.2)"},
+        yaxis={"gridcolor": GRID_COLOR, "zerolinecolor": "rgba(148, 163, 184, 0.2)"},
     )
     return fig
 
@@ -76,7 +76,7 @@ def plot_fraud_donut(genuine_count: int, fraud_count: int) -> go.Figure:
                 labels=["Genuine (0)", "Fraudulent (1)"],
                 values=[genuine_count, fraud_count],
                 hole=0.62,
-                marker=dict(colors=[BLUE, FRAUD_RED], line=dict(color="#0B1120", width=2)),
+                marker={"colors": [BLUE, FRAUD_RED], "line": {"color": "#0B1120", "width": 2}},
                 textinfo="label+percent",
                 hovertemplate="%{label}: %{value:,} (%{percent})<extra></extra>",
             )
@@ -131,7 +131,7 @@ def plot_amount_by_class(df: pd.DataFrame) -> go.Figure:
 # 5. Transaction Time Distribution
 # ---------------------------------------------------------------------------
 
-def plot_time_distribution(hourly_trends: List[Dict[str, Any]]) -> go.Figure:
+def plot_time_distribution(hourly_trends: list[dict[str, Any]]) -> go.Figure:
     """Visualization 5: Hourly Transaction Volume vs Fraud Rate % over 48 hours."""
     hdf = pd.DataFrame(hourly_trends)
     fig = make_subplots(specs=[[{"secondary_y": True}]])
@@ -151,8 +151,8 @@ def plot_time_distribution(hourly_trends: List[Dict[str, Any]]) -> go.Figure:
             y=hdf["fraud_rate_pct"],
             name="Fraud Rate (%)",
             mode="lines+markers",
-            line=dict(color=FRAUD_RED, width=2.5),
-            marker=dict(size=6, color=CYAN),
+            line={"color": FRAUD_RED, "width": 2.5},
+            marker={"size": 6, "color": CYAN},
         ),
         secondary_y=True,
     )
@@ -166,7 +166,7 @@ def plot_time_distribution(hourly_trends: List[Dict[str, Any]]) -> go.Figure:
 # 6, 7, 8, 9, 10. Correlations, Feature Distributions, Outliers, Class Comparison
 # ---------------------------------------------------------------------------
 
-def plot_correlation_heatmap(corr_data: Dict[str, Any]) -> go.Figure:
+def plot_correlation_heatmap(corr_data: dict[str, Any]) -> go.Figure:
     """Visualization 6: Full feature correlation heatmap."""
     cols = corr_data["columns"]
     vals = np.array(corr_data["values"])
@@ -205,7 +205,7 @@ def plot_feature_distribution(df: pd.DataFrame, feature: str) -> go.Figure:
     return apply_dark_navy_theme(fig, f"7. Feature Distribution Analysis: {feature}", height=410)
 
 
-def plot_top_fraud_correlations(target_corrs: List[Dict[str, Any]], top_n: int = 15) -> go.Figure:
+def plot_top_fraud_correlations(target_corrs: list[dict[str, Any]], top_n: int = 15) -> go.Figure:
     """Visualization 8: Top features correlated with Fraud (Class)."""
     cdf = pd.DataFrame(target_corrs).head(top_n).iloc[::-1]
     colors = [CYAN if v > 0 else FRAUD_RED for v in cdf["correlation"]]
@@ -225,7 +225,7 @@ def plot_top_fraud_correlations(target_corrs: List[Dict[str, Any]], top_n: int =
     return apply_dark_navy_theme(fig, f"8. Top {top_n} Features Correlated with Fraud", height=460)
 
 
-def plot_outlier_boxplots(df: pd.DataFrame, features: List[str]) -> go.Figure:
+def plot_outlier_boxplots(df: pd.DataFrame, features: list[str]) -> go.Figure:
     """Visualization 9: Standardized boxplots for outlier detection across selected features."""
     fig = go.Figure()
     palette = [CYAN, BLUE, LIGHT_BLUE, TEAL, AMBER, FRAUD_RED]
@@ -245,7 +245,7 @@ def plot_outlier_boxplots(df: pd.DataFrame, features: List[str]) -> go.Figure:
     return apply_dark_navy_theme(fig, "9. Boxplots for Outlier Detection (Standardized Scale)", height=430)
 
 
-def plot_fraud_vs_genuine_comparison(comparison_rows: List[Dict[str, Any]], top_n: int = 12) -> go.Figure:
+def plot_fraud_vs_genuine_comparison(comparison_rows: list[dict[str, Any]], top_n: int = 12) -> go.Figure:
     """Visualization 10: Fraud vs Genuine mean comparison across top diverging features."""
     cdf = pd.DataFrame(comparison_rows)
     cdf["abs_diff"] = cdf["mean_diff"].abs()
@@ -268,7 +268,7 @@ def plot_fraud_vs_genuine_comparison(comparison_rows: List[Dict[str, Any]], top_
 # Preprocessing Charts
 # ---------------------------------------------------------------------------
 
-def plot_iqr_outlier_counts(iqr_rows: List[Dict[str, Any]]) -> go.Figure:
+def plot_iqr_outlier_counts(iqr_rows: list[dict[str, Any]]) -> go.Figure:
     """Bar chart showing IQR outlier percentage across key features."""
     df_iqr = pd.DataFrame(iqr_rows)
     fig = go.Figure(
@@ -286,7 +286,7 @@ def plot_iqr_outlier_counts(iqr_rows: List[Dict[str, Any]]) -> go.Figure:
     return apply_dark_navy_theme(fig, "IQR Outlier Share Across Key Features", height=380)
 
 
-def plot_class_imbalance_smote(smote_summary: Dict[str, Any]) -> go.Figure:
+def plot_class_imbalance_smote(smote_summary: dict[str, Any]) -> go.Figure:
     """Compare training set class balance before vs after SMOTE."""
     fig = go.Figure(
         data=[
@@ -313,7 +313,7 @@ def plot_class_imbalance_smote(smote_summary: Dict[str, Any]) -> go.Figure:
     return apply_dark_navy_theme(fig, "Training Set Class Imbalance: Before vs After SMOTE", height=390)
 
 
-def plot_train_test_split(split_summary: Dict[str, Any]) -> go.Figure:
+def plot_train_test_split(split_summary: dict[str, Any]) -> go.Figure:
     """Visualize stratified train-test split sizes."""
     fig = go.Figure(
         data=[
@@ -361,7 +361,7 @@ def plot_model_comparison(comparison_df: pd.DataFrame) -> go.Figure:
     return apply_dark_navy_theme(fig, "Model Performance Comparison (Held-Out Test Set)", height=430)
 
 
-def plot_confusion_matrix(cm: Dict[str, int], model_name: str) -> go.Figure:
+def plot_confusion_matrix(cm: dict[str, int], model_name: str) -> go.Figure:
     """Annotated 2x2 confusion matrix heatmap."""
     z = [[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]]
     labels = [[f"TN<br>{cm['tn']:,}", f"FP<br>{cm['fp']:,}"], [f"FN<br>{cm['fn']:,}", f"TP<br>{cm['tp']:,}"]]
@@ -373,7 +373,7 @@ def plot_confusion_matrix(cm: Dict[str, int], model_name: str) -> go.Figure:
             y=["Actual Genuine (0)", "Actual Fraud (1)"],
             text=labels,
             texttemplate="%{text}",
-            textfont=dict(size=14, color="#F8FAFC"),
+            textfont={"size": 14, "color": "#F8FAFC"},
             colorscale=[[0.0, "#111C33"], [0.5, "#1D4ED8"], [1.0, "#00D4FF"]],
             showscale=False,
         )
@@ -382,7 +382,7 @@ def plot_confusion_matrix(cm: Dict[str, int], model_name: str) -> go.Figure:
     return apply_dark_navy_theme(fig, f"Confusion Matrix — {model_name}", height=380)
 
 
-def plot_roc_curves(models_eval: Dict[str, Any]) -> go.Figure:
+def plot_roc_curves(models_eval: dict[str, Any]) -> go.Figure:
     """Overlay ROC curves for all trained models."""
     palette = [CYAN, BLUE, TEAL, AMBER, FRAUD_RED, LIGHT_BLUE]
     fig = go.Figure()
@@ -394,7 +394,7 @@ def plot_roc_curves(models_eval: Dict[str, Any]) -> go.Figure:
                 y=ev["roc_curve"]["tpr"],
                 mode="lines",
                 name=f"{name} (AUC={auc_val:.4f})",
-                line=dict(color=palette[idx % len(palette)], width=2.4),
+                line={"color": palette[idx % len(palette)], "width": 2.4},
             )
         )
     fig.add_trace(
@@ -403,7 +403,7 @@ def plot_roc_curves(models_eval: Dict[str, Any]) -> go.Figure:
             y=[0, 1],
             mode="lines",
             name="Random Baseline",
-            line=dict(color="#64748B", dash="dash", width=1.5),
+            line={"color": "#64748B", "dash": "dash", "width": 1.5},
         )
     )
     fig.update_xaxes(title_text="False Positive Rate")
@@ -411,7 +411,7 @@ def plot_roc_curves(models_eval: Dict[str, Any]) -> go.Figure:
     return apply_dark_navy_theme(fig, "ROC Curves Across All Models", height=420)
 
 
-def plot_pr_curves(models_eval: Dict[str, Any]) -> go.Figure:
+def plot_pr_curves(models_eval: dict[str, Any]) -> go.Figure:
     """Overlay Precision-Recall curves for all trained models."""
     palette = [CYAN, BLUE, TEAL, AMBER, FRAUD_RED, LIGHT_BLUE]
     fig = go.Figure()
@@ -423,7 +423,7 @@ def plot_pr_curves(models_eval: Dict[str, Any]) -> go.Figure:
                 y=ev["pr_curve"]["precision"],
                 mode="lines",
                 name=f"{name} (PR-AUC={ap_val:.4f})",
-                line=dict(color=palette[idx % len(palette)], width=2.4),
+                line={"color": palette[idx % len(palette)], "width": 2.4},
             )
         )
     fig.update_xaxes(title_text="Recall (Fraud Detection Rate)")
@@ -459,7 +459,7 @@ def plot_threshold_analysis(sweep_df: pd.DataFrame, selected_threshold: float) -
             y=sweep_df["precision"],
             mode="lines+markers",
             name="Precision",
-            line=dict(color=CYAN, width=2.5),
+            line={"color": CYAN, "width": 2.5},
         )
     )
     fig.add_trace(
@@ -468,7 +468,7 @@ def plot_threshold_analysis(sweep_df: pd.DataFrame, selected_threshold: float) -
             y=sweep_df["recall"],
             mode="lines+markers",
             name="Recall",
-            line=dict(color=FRAUD_RED, width=2.5),
+            line={"color": FRAUD_RED, "width": 2.5},
         )
     )
     fig.add_trace(
@@ -477,7 +477,7 @@ def plot_threshold_analysis(sweep_df: pd.DataFrame, selected_threshold: float) -
             y=sweep_df["f1_score"],
             mode="lines+markers",
             name="F1-Score",
-            line=dict(color=TEAL, width=2.5),
+            line={"color": TEAL, "width": 2.5},
         )
     )
     fig.add_vline(

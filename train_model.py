@@ -24,7 +24,7 @@ from __future__ import annotations
 import argparse
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 import joblib
 import numpy as np
@@ -52,7 +52,7 @@ from utils.helpers import (
 )
 
 
-def build_model_pipelines(random_state: int = 42, smote_ratio: float = 0.15) -> Dict[str, ImbPipeline]:
+def build_model_pipelines(random_state: int = 42, smote_ratio: float = 0.15) -> dict[str, ImbPipeline]:
     """
     Construct imblearn Pipelines for all 6 candidate algorithms.
     SMOTE runs strictly inside fit/CV folds so zero synthetic data leaks into validation/test.
@@ -97,7 +97,7 @@ def build_model_pipelines(random_state: int = 42, smote_ratio: float = 0.15) -> 
         ),
     }
 
-    pipelines: Dict[str, ImbPipeline] = {}
+    pipelines: dict[str, ImbPipeline] = {}
     for name, estimator in candidates.items():
         pipelines[name] = ImbPipeline(
             steps=[
@@ -113,7 +113,7 @@ def train_and_evaluate(
     models_dir: Path | None = None,
     cv_splits: int = 3,
     random_state: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Execute the full training, cross-validation, evaluation, and artifact saving workflow."""
     out_dir = ensure_models_dir(models_dir)
 
@@ -139,8 +139,8 @@ def train_and_evaluate(
         "f1": "f1",
     }
 
-    evaluations: Dict[str, Dict[str, Any]] = {}
-    fitted_models: Dict[str, Any] = {}
+    evaluations: dict[str, dict[str, Any]] = {}
+    fitted_models: dict[str, Any] = {}
 
     for name, pipe in pipelines.items():
         t0 = time.perf_counter()
