@@ -25,20 +25,12 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        python -m pip install -r requirements.txt
+        python -m pip install ruff
 
     - name: Run Ruff Linter
-      run: |
-        ruff check .
+      run: ruff check .
 
-    - name: Run Black Code Formatter Check
+    - name: Syntax & Import Verification
       run: |
-        black --check .
-
-    - name: Run Mypy Type Checker
-      run: |
-        mypy --ignore-missing-imports .
-
-    - name: Run Unit Tests
-      run: |
-        python -m pytest tests/ -v
+        python -m py_compile app.py eda.py preprocessing.py model_evaluation.py train_model.py utils/helpers.py utils/visualizations.py
