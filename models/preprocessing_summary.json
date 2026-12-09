@@ -1,0 +1,217 @@
+{
+  "raw_rows": 284807,
+  "total_missing": 0,
+  "missing_by_column": {
+    "Time": 0,
+    "V1": 0,
+    "V2": 0,
+    "V3": 0,
+    "V4": 0,
+    "V5": 0,
+    "V6": 0,
+    "V7": 0,
+    "V8": 0,
+    "V9": 0,
+    "V10": 0,
+    "V11": 0,
+    "V12": 0,
+    "V13": 0,
+    "V14": 0,
+    "V15": 0,
+    "V16": 0,
+    "V17": 0,
+    "V18": 0,
+    "V19": 0,
+    "V20": 0,
+    "V21": 0,
+    "V22": 0,
+    "V23": 0,
+    "V24": 0,
+    "V25": 0,
+    "V26": 0,
+    "V27": 0,
+    "V28": 0,
+    "Amount": 0,
+    "Class": 0
+  },
+  "duplicate_rows_removed": 1081,
+  "rows_after_dedup": 283726,
+  "test_size": 0.2,
+  "random_state": 42,
+  "iqr_audit": [
+    {
+      "feature": "Time",
+      "q1": 54204.75,
+      "median": 84692.5,
+      "q3": 139298.0,
+      "iqr": 85093.25,
+      "lower_bound": -73435.125,
+      "upper_bound": 266937.875,
+      "outlier_count": 0,
+      "outlier_pct": 0.0,
+      "fraud_in_outliers": 0
+    },
+    {
+      "feature": "Amount",
+      "q1": 5.6,
+      "median": 22.0,
+      "q3": 77.51,
+      "iqr": 71.91,
+      "lower_bound": -102.265,
+      "upper_bound": 185.375,
+      "outlier_count": 31685,
+      "outlier_pct": 11.17,
+      "fraud_in_outliers": 87
+    },
+    {
+      "feature": "V1",
+      "q1": -0.916,
+      "median": 0.0204,
+      "q3": 1.3161,
+      "iqr": 2.232,
+      "lower_bound": -4.264,
+      "upper_bound": 4.6641,
+      "outlier_count": 6948,
+      "outlier_pct": 2.45,
+      "fraud_in_outliers": 158
+    },
+    {
+      "feature": "V4",
+      "q1": -0.8501,
+      "median": -0.0222,
+      "q3": 0.7396,
+      "iqr": 1.5898,
+      "lower_bound": -3.2348,
+      "upper_bound": 3.1243,
+      "outlier_count": 11094,
+      "outlier_pct": 3.91,
+      "fraud_in_outliers": 300
+    },
+    {
+      "feature": "V10",
+      "q1": -0.5356,
+      "median": -0.0932,
+      "q3": 0.4536,
+      "iqr": 0.9892,
+      "lower_bound": -2.0194,
+      "upper_bound": 1.9374,
+      "outlier_count": 9345,
+      "outlier_pct": 3.29,
+      "fraud_in_outliers": 380
+    },
+    {
+      "feature": "V12",
+      "q1": -0.4062,
+      "median": 0.1391,
+      "q3": 0.617,
+      "iqr": 1.0232,
+      "lower_bound": -1.941,
+      "upper_bound": 2.1517,
+      "outlier_count": 15282,
+      "outlier_pct": 5.39,
+      "fraud_in_outliers": 390
+    },
+    {
+      "feature": "V14",
+      "q1": -0.4257,
+      "median": 0.0502,
+      "q3": 0.4923,
+      "iqr": 0.9181,
+      "lower_bound": -1.8028,
+      "upper_bound": 1.8694,
+      "outlier_count": 14060,
+      "outlier_pct": 4.96,
+      "fraud_in_outliers": 411
+    },
+    {
+      "feature": "V17",
+      "q1": -0.4839,
+      "median": -0.0659,
+      "q3": 0.399,
+      "iqr": 0.8829,
+      "lower_bound": -1.8083,
+      "upper_bound": 1.7233,
+      "outlier_count": 7353,
+      "outlier_pct": 2.59,
+      "fraud_in_outliers": 379
+    }
+  ],
+  "scaling_before": {
+    "Time": {
+      "mean": 94900.2244,
+      "std": 47488.2143,
+      "min": 0.0,
+      "max": 172792.0
+    },
+    "Amount": {
+      "mean": 88.3871,
+      "std": 245.767,
+      "min": 0.0,
+      "max": 19656.53
+    },
+    "V1": {
+      "mean": 0.005,
+      "std": 1.9473,
+      "min": -56.4075,
+      "max": 2.4549
+    },
+    "V14": {
+      "mean": -0.0016,
+      "std": 0.9543,
+      "min": -19.2143,
+      "max": 10.5268
+    }
+  },
+  "scaling_after": {
+    "Time": {
+      "mean": -0.0,
+      "std": 1.0,
+      "min": -1.9984,
+      "max": 1.6402
+    },
+    "Amount": {
+      "mean": 0.0,
+      "std": 1.0,
+      "min": -0.3596,
+      "max": 79.6209
+    },
+    "V1": {
+      "mean": 0.0,
+      "std": 1.0,
+      "min": -28.9698,
+      "max": 1.2581
+    },
+    "V14": {
+      "mean": -0.0,
+      "std": 1.0,
+      "min": -20.133,
+      "max": 11.0327
+    }
+  },
+  "split_distribution": {
+    "train_total": 226980,
+    "train_genuine": 226602,
+    "train_fraud": 378,
+    "train_fraud_pct": 0.1665,
+    "test_total": 56746,
+    "test_genuine": 56651,
+    "test_fraud": 95,
+    "test_fraud_pct": 0.1674
+  },
+  "smote_distribution": {
+    "before_genuine": 226602,
+    "before_fraud": 378,
+    "after_genuine": 226602,
+    "after_fraud": 226602,
+    "imbalance_ratio_before": 599.48,
+    "imbalance_ratio_after": 1.0
+  },
+  "rationale": {
+    "missing_values": "Tree-based and linear estimators require finite numeric inputs. Any missing values must be imputed using statistics (median) computed solely on the training split to avoid data leakage.",
+    "duplicates": "Exact duplicate transactions can appear across both training and test sets if left unremoved, artificially inflating evaluation scores through memorization rather than generalization.",
+    "outliers": "Fraudulent credit card activity often manifests as extreme values in Transaction Amount and PCA components. We audit outliers using the 1.5*IQR rule instead of blindly deleting them so rare fraud signals are preserved.",
+    "stratified_split": "Because fraud represents <0.2% of transactions, a random split could distort the fraud ratio. Stratified splitting preserves the exact class proportion in both training (80%) and test (20%) sets.",
+    "feature_scaling": "While V1-V28 are already PCA-transformed, Time and Amount span vastly different scales. Fitting StandardScaler exclusively on X_train ensures distance-based (KNN, SVM) and linear (Logistic Regression) models converge properly without leaking test-set mean/variance.",
+    "class_imbalance_smote": "Severe class imbalance biases standard classifiers toward predicting the majority Genuine class. Applying SMOTE strictly to training data synthesizes minority-class decision boundaries while keeping the held-out test set 100% realistic and untouched."
+  }
+}

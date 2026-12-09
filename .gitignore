@@ -1,57 +1,32 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
+*.so
 .Python
 env/
 venv/
 .venv/
-pip-log.txt
-pip-delete-this-directory.txt
 
-# Jupyter Notebooks
-.ipynb_checkpoints/
-
-# Data (large raw files excluded — use Git LFS or cloud storage for production)
+# Large datasets (European Credit Card CSV exceeds GitHub 100MB limit)
+data/*.csv
 data/raw/*.csv
 data/processed/*.csv
-data/processed/*.joblib
+data/creditcard.csv
+# Keep trained model artifacts & real precomputed summaries for Render deployment
+!models/*.joblib
+!models/*.json
+!models/*.csv
 
-# NOTE: artifacts/models and artifacts/evaluation are intentionally tracked
-# so that Render and Docker deployments can load pre-trained models.
-# Do NOT add joblib/png/json exclusions here.
-
-# MLflow
-mlruns/
-mlflow.db
-
-# Logs
-logs/*.log
-*.log
-
-# Environment variables
-.env
-
-# Individual baseline model files (only best_model.joblib and preprocessor.joblib are tracked)
-artifacts/models/catboost.joblib
-artifacts/models/decision_tree.joblib
-artifacts/models/lightgbm.joblib
-artifacts/models/logistic_regression.joblib
-artifacts/models/random_forest.joblib
-artifacts/models/xgboost.joblib
-
-# Testing & Type checking
+# Jupyter / IDE / OS
+.ipynb_checkpoints/
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# IDEs
 .vscode/
 .idea/
-*.swp
-*.swo
+.DS_Store
+*.log
+.env
 
-catboost_info/
+mlflow.db
+mlruns/
+*.db

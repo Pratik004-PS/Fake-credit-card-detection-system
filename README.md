@@ -1,119 +1,171 @@
-# AI-Powered Credit Card Fraud Detection & Predictive Risk Analytics
+# FraudShield AI – Credit Card Fraud Detection & Analytics
 
-An industry-standard **End-to-End Data Science, Machine Learning & Explainable AI (XAI)** project built on the **6.36-million-row PaySim Financial Transaction Dataset**. Prioritizes rigorous statistical profiling, anomaly auditing, domain-driven feature engineering, leakage-free validation, threshold optimization, business impact quantification, SHAP interpretability, and a 9-page dark-themed enterprise analytics dashboard.
-
----
-
-## Executive Highlights (Empirically Verified)
-
-* **Dataset Scale & Quality**: Audited **6,362,620** transactions across **11** features (`0` missing values, `0` duplicates, `0` negative amounts). Numeric downcasting reduced memory footprint by **53.4%** (`533.97 MB → 248.78 MB`).
-* **Extreme Class Imbalance & Financial Exposure**: Only **8,213** transactions (**0.1291%**, `773.7:1` imbalance) are fraudulent, yet they represent **$12.06B** (**1.0535%**) of **$1.14T** total transaction volume because fraud median value (`$441,423`) is **~5.9×** higher than legitimate median (`$74,685`).
-* **Critical Empirical Discoveries**:
-  * **Channel Concentration**: **100%** of fraud occurs in `TRANSFER` (`4,097` frauds; `0.7688%` rate) and `CASH_OUT` (`4,116` frauds; `0.1840%` rate); `PAYMENT`, `CASH_IN`, `DEBIT`, and Merchant (`M*`) accounts have **0** frauds.
-  * **Overnight Risk Spike**: Fraud rate surges from **<0.09%** during daytime (`10:00–20:00`) to **22.30%** at `05:00` (`step % 24 == 5`) as legitimate volume drops overnight while fraud volume remains steady.
-  * **Account Draining Signature**: **97.55%** of fraudulent transactions completely empty the origin account (`newbalanceOrig == 0`) vs. **23.80%** of legitimate transactions.
-  * **Zero-Amount Fraud Anomaly**: All **16** zero-amount transactions (`amount == $0.00`) are confirmed fraudulent `CASH_OUT` cases—explicitly retained and encoded via `is_zero_amount` instead of blindly dropped.
-  * **Legacy Rule Failure**: PaySim's built-in `isFlaggedFraud` rule caught only **16 / 8,213** frauds (**0.19%** recall) on the full dataset and **0 / 77** on the held-out test split.
-* **Leakage-Free Champion Model**: **XGBoost** (`class_weights` selected via CV ablation over `SMOTE` and `original`, tuned via Optuna 5-Fold Stratified CV `PR-AUC = 0.99963`, Out-of-Fold threshold = `0.9833`) achieved **Precision = 1.0000, Recall = 1.0000, F1 = 1.0000, PR-AUC = 1.0000, MCC = 1.0000** on the 60,000-row held-out test set (`TP=77, FP=0, FN=0, TN=59,923`), preventing **$121.29M** (`100%`) of test fraud exposure.
+An end-to-end Data Science and Machine Learning project built with Python 3.11, Scikit-learn, Imbalanced-learn, XGBoost, Plotly, SHAP, and Streamlit to detect fraudulent credit card transactions on the **European Credit Card Fraud Detection** dataset (`creditcard.csv`) and deploy seamlessly on **Render**.
 
 ---
 
-## Project Architecture
+## 1. Project Overview
+
+**FraudShield AI** demonstrates a complete, leakage-free Data Science workflow—from data auditing and exploratory analysis to imbalanced classification, threshold optimization, explainable AI, and an interactive 7-page dark-navy analytics dashboard.
+
+### Key Capabilities
+- **End-to-End Pipeline**: Automated data collection audit, EDA summary generation, leakage-free preprocessing, stratified cross-validation across 6 ML algorithms, and held-out evaluation.
+- **Imbalance-Aware Modeling**: Uses `imblearn.pipeline.Pipeline` with **SMOTE** strictly inside training folds so synthetic samples never leak into validation or test metrics.
+- **Interactive 7-Page Dashboard**:
+  1. **Dashboard Overview** (KPI cards, donut chart, amount distribution, hourly fraud trend, model comparison, class profile)
+  2. **Exploratory Data Analysis** (data collection audit, interactive filters, statistical summaries, 10 diagnostic visualizations with insights)
+  3. **Data Preprocessing** (missing/duplicate audits, 1.5×IQR outlier analysis, train-only `StandardScaler`, stratified split, SMOTE balance)
+  4. **Model Training & Evaluation** (multi-model metrics, confusion matrices, ROC/PR curves, classification reports, feature importance, threshold tuning)
+  5. **Fraud Prediction** (select real dataset rows or enter features manually, risk gauge, SHAP / local feature attribution)
+  6. **Batch Prediction** (CSV upload, schema & numeric validation, invalid-row filtering, distribution plots, downloadable predictions CSV)
+  7. **Insights & Conclusion** (empirical findings, influential features, model limitations, business recommendations, future roadmap)
+
+---
+
+## 2. Problem Statement
+
+Credit card fraud detection is a classic **extreme class imbalance** problem: legitimate transactions vastly outnumber fraudulent ones (typically `< 0.2%` fraud). Standard accuracy is misleading because predicting every transaction as genuine yields `> 99.8%` accuracy while catching `0%` of fraud. Therefore, models must be evaluated using **Precision**, **Recall**, **F1-Score**, **ROC-AUC**, and especially **Average Precision (PR-AUC)**, paired with threshold optimization aligned to operational review costs.
+
+---
+
+## 3. Dataset Description
+
+- **Dataset**: European Credit Card Fraud Detection (`data/creditcard.csv`)
+- **Features (30 predictors + 1 target)**:
+  - `Time`: Seconds elapsed between each transaction and the first transaction in the dataset
+  - `V1` – `V28`: Principal Component Analysis (PCA) transformed numerical features (anonymized for cardholder confidentiality)
+  - `Amount`: Transaction amount
+  - `Class`: Target label (`0` = Genuine transaction, `1` = Fraudulent transaction)
+
+> **Note on PCA Features**: Because `V1`–`V28` are anonymized PCA projections, explainability outputs identify which mathematical components drive risk rather than claiming specific customer demographics.
+
+---
+
+## 4. Project Structure
 
 ```text
 Fake-credit-card-detection-system/
-├── config/config.yaml                   # Pipeline, feature, imbalance & model configs
+├── app.py                  # 7-page FraudShield AI Streamlit dashboard
+├── train_model.py          # Reproducible training & evaluation pipeline
+├── eda.py                  # Data collection audit & EDA artifact generator
+├── preprocessing.py        # Leakage-free preprocessing, IQR audit, scaling & SMOTE
+├── model_evaluation.py     # Metrics, ROC/PR curves, threshold sweep & feature importance
+├── requirements.txt        # Python 3.11 dependencies
+├── render.yaml             # Render Web Service deployment configuration
+├── README.md               # Project documentation
+├── .streamlit/
+│   └── config.toml         # Dark navy theme with cyan/blue accents
 ├── data/
-│   ├── raw/                             # PaySim CSV (excluded from git)
-│   └── processed/                       # Stratified EDA sample (excluded from git)
-├── src/
-│   ├── preprocessing/
-│   │   ├── data_loader.py               # Memory downcasting & exact stratified sampling
-│   │   ├── data_understanding.py        # Full-dataset profiler & Data Dictionary generator
-│   │   ├── cleaner.py                   # Missing/duplicate/outlier/zero-amount audit & train-only imputer
-│   │   └── preprocessor.py              # Leakage-free ColumnTransformer (RobustScaler + StandardScaler + OHE)
-│   ├── eda/
-│   │   └── eda_analyzer.py              # Publication-grade EDA plots & statistical insights JSON
-│   ├── feature_engineering/
-│   │   ├── features.py                  # 20 domain-engineered features (batch DF + single dict)
-│   │   └── feature_selector.py          # Training-only VIF multicollinearity & Mutual Information ranking
-│   ├── models/
-│   │   ├── trainer.py                   # Imbalance ablation & 6-model Stratified 5-Fold CV benchmark
-│   │   └── tune.py                      # Optuna TPE tuning (CV PR-AUC) + Out-of-Fold threshold tuning
-│   ├── evaluation/
-│   │   └── evaluator.py                 # ROC/PR curves, Confusion Matrices, threshold sweep & business impact
-│   ├── explainability/
-│   │   └── explain.py                   # Global SHAP (bar/beeswarm) + local waterfalls & plain-English narratives
-│   └── utils/                           # Logging & standalone evaluation runner
-├── dashboard/
-│   ├── app.py                           # 9-page dark-themed Enterprise Streamlit & Plotly UI
-│   ├── pages_eda.py                     # Pages 1-4: Overview, Exploration, Cleaning, Feature Analysis
-│   ├── pages_ml.py                      # Pages 5-9: Detection, Batch, Evaluation, XAI, Analytics Report
-│   └── helpers.py                       # Standalone artifact caching, scoring & dark Plotly styling
-├── notebooks/
-│   └── 01_end_to_end_fraud_analytics.ipynb
-├── api/                                 # Optional lightweight FastAPI inference layer
-├── tests/                               # Unit & integration tests (pytest)
-├── artifacts/
-│   ├── eda/                             # 7 static EDA charts
-│   ├── evaluation/                      # Metrics JSON, CV/comparison CSVs, ROC/PR/CM/SHAP plots
-│   ├── models/                          # Saved preprocessor.joblib & best_model.joblib
-│   └── reports/                         # Data dictionary, dataset profile, VIF, MI, cleaning & ablation reports
-└── run_pipeline.py                      # Single-command End-to-End pipeline orchestrator
+│   └── creditcard.csv      # European Credit Card dataset (user-supplied, gitignored)
+├── models/
+│   ├── best_model.joblib   # Trained winning model pipeline (generated by train_model.py)
+│   ├── scaler.joblib       # Train-only StandardScaler (generated by train_model.py)
+│   └── ...                 # Real JSON/CSV evaluation & EDA artifacts
+└── utils/
+    ├── __init__.py
+    ├── visualizations.py   # Dark-navy Plotly chart builders
+    └── helpers.py          # Schema validation, artifact loaders & SHAP explainability
 ```
 
 ---
 
-## Model Benchmark & Selection Rationale
+## 5. Data Science Workflow
 
-All 6 classifiers were evaluated using **Stratified 5-Fold Cross-Validation** on the 240,000-row training split (`310` frauds) and tested on the untouched 60,000-row held-out test split (`77` frauds). *(Kernel RBF SVM was intentionally excluded because $O(n^2)$–$O(n^3)$ scaling is computationally prohibitive on 300k–6.36M rows and lacks native TreeSHAP support.)*
+### A. Data Collection (`eda.py`)
+- Loads `data/creditcard.csv`, validates schema (`Time`, `V1`–`V28`, `Amount`, `Class`), inspects dimensions, head/tail rows, data types, missing values, and duplicate records.
 
-| Model | CV F1 (Mean) | CV PR-AUC (Mean) | Test Precision | Test Recall | Test F1 | Test PR-AUC | Test ROC-AUC | Train+CV Time |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost** *(Selected)* | **0.9968** | 0.9974 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 13.50s |
-| **LightGBM** | 0.9967 | 0.9969 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 12.46s |
-| **CatBoost** | 0.9952 | 0.9992 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 43.26s |
-| **Random Forest** | 0.9901 | **0.9999** | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 43.28s |
-| **Decision Tree** | 0.9463 | 0.9791 | 0.9277 | 1.0000 | 0.9625 | 0.9998 | 1.0000 | 24.81s |
-| **Logistic Regression** | 0.1041 | 0.6999 | 0.0527 | 1.0000 | 0.1001 | 0.6991 | 0.9986 | 93.82s |
+### B. Exploratory Data Analysis (`eda.py` + Page 2)
+Computes real dataset statistics and renders 10 interactive Plotly charts with insights:
+1. Genuine vs Fraudulent Transactions (log-scale count comparison)
+2. Fraud Class Distribution (donut chart)
+3. Transaction Amount Distribution (`log10(Amount + 1)`)
+4. Transaction Amount by Fraud Class
+5. Transaction Time Distribution & Hourly Fraud Rate
+6. Feature Correlation Heatmap
+7. Feature Distribution Analysis (normalized density by class)
+8. Top Features Correlated with Fraud
+9. Boxplots for Outlier Detection
+10. Fraud vs Genuine Mean Profile Comparison
 
-*Why `class_weights` over `SMOTE`?* When tested inside `imblearn.pipeline.Pipeline` (zero CV leakage), `class_weights` achieved higher Stratified CV F1 (`0.99677`) than both `original` (`0.99510`) and `SMOTE` (`0.99360`), avoiding synthetic boundary noise while out-of-fold threshold tuning (`0.9833`) corrected probability calibration shift.
+### C. Preprocessing Methodology (`preprocessing.py`)
+1. **Missing Value Analysis**: Median imputation fit strictly on training data if missing entries occur.
+2. **Duplicate Analysis**: Exact duplicate transactions are removed **before** splitting so identical rows cannot appear in both train and test sets.
+3. **Outlier Analysis (IQR)**: Outliers are audited via the `1.5 × IQR` rule and retained because extreme anomalies are often genuine fraud indicators.
+4. **Stratified Train-Test Split (80/20)**: Preserves exact fraud class ratio across train and held-out test splits prior to scaling or resampling.
+5. **Feature Scaling**: `StandardScaler` fit strictly on `X_train` and saved to `models/scaler.joblib`.
+6. **Class Imbalance Handling**: `SMOTE` applied strictly inside training data/CV folds—never on held-out test records.
+
+### D. Machine Learning Algorithms (`train_model.py`)
+All 6 models are cross-validated (`StratifiedKFold`) using leakage-free `imblearn` pipelines and evaluated on the untouched held-out test set:
+1. **Logistic Regression**
+2. **Decision Tree**
+3. **Random Forest**
+4. **Support Vector Machine** (`CalibratedClassifierCV(LinearSVC)`)
+5. **K-Nearest Neighbors**
+6. **XGBoost**
+
+### E. Model Evaluation & Selection (`model_evaluation.py`)
+- Metrics tracked: **Accuracy**, **Precision**, **Recall**, **F1-Score**, **ROC-AUC**, **Average Precision (PR-AUC)**.
+- Best model is selected primarily by **PR-AUC** (with **F1-Score** and **Fraud Recall** as tie-breakers).
+- After running `python train_model.py`, exact benchmark tables, confusion matrices, ROC/PR curves, threshold sweeps, and feature importances are saved in `models/model_comparison.csv` and `models/evaluation_results.json` and displayed live on Page 4.
 
 ---
 
-## Explainable AI (Top SHAP Fraud Drivers)
+## 6. Installation & Local Usage
 
-| Rank | Feature | Share of Total \|SHAP\| | Domain Meaning |
-| :---: | :--- | :---: | :--- |
-| 1 | `errorBalanceOrig` | **41.90%** | Origin balance reconciliation discrepancy (`newbalanceOrig + amount - oldbalanceOrg`) |
-| 2 | `is_account_drained` | **28.29%** | Origin account emptied to `$0.00` (`97.55%` of fraud vs. `23.80%` of legitimate) |
-| 3 | `balance_delta_orig` | **13.34%** | Net balance removed from origin account (`oldbalanceOrg - newbalanceOrig`) |
-| 4 | `amountOrigRatio` | **4.70%** | Fraction of origin balance moved (`~1.0` during account takeover drains) |
-| 5 | `amount` | **3.26%** | Transaction ticket size |
-
----
-
-## Quickstart
-
-### 1. Install Dependencies
+### 1. Clone & Install Dependencies (Python 3.11)
 ```bash
+git clone https://github.com/Pratik004-PS/Fake-credit-card-detection-system.git
+cd Fake-credit-card-detection-system
 pip install -r requirements.txt
 ```
 
-### 2. Run the End-to-End Data Science Pipeline
-Place the PaySim CSV in `data/raw/` (either `paysim.csv` or Kaggle's `PS_20174392719_1491204439457_log.csv`) and run:
-```bash
-python -m src.preprocessing.data_understanding
-python run_pipeline.py
+### 2. Add the Dataset
+Download the European Credit Card Fraud Detection dataset (`creditcard.csv`) and place it at:
+```text
+data/creditcard.csv
 ```
 
-### 3. Launch the 9-Page Enterprise Streamlit Analytics Dashboard
+### 3. Run Training & Generate Real Model Artifacts
 ```bash
-streamlit run dashboard/app.py
+python train_model.py
 ```
-Pages included: **1. Overview** · **2. Data Exploration** · **3. Data Cleaning** · **4. Feature Analysis** · **5. Fraud Detection** · **6. Batch Prediction** · **7. Model Evaluation** · **8. Explainable AI** · **9. Analytics Report**
+This runs EDA, preprocessing, 6-model Stratified Cross-Validation, and held-out evaluation, saving `models/best_model.joblib`, `models/scaler.joblib`, and real summary/evaluation artifacts inside `models/`.
 
-### 4. Run Automated Tests
+### 4. Launch the Streamlit Dashboard
 ```bash
-python -m pytest tests/ -v
+streamlit run app.py
 ```
+
+---
+
+## 7. Render Deployment
+
+This repository includes `render.yaml` configured for Python `3.11.9` and Render Web Services:
+
+- **Build Command**: `pip install --upgrade pip && pip install -r requirements.txt`
+- **Start Command**:
+  ```bash
+  streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+  ```
+- **Pre-trained Artifacts**: Commit the generated `models/` artifacts (`best_model.joblib`, `scaler.joblib`, `evaluation_results.json`, `eda_summary.json`, `preprocessing_summary.json`, `sample_transactions.csv`, `model_comparison.csv`, `threshold_analysis.csv`, `feature_importance.csv`) before pushing to GitHub so Render loads models immediately without retraining at startup or requiring the large `creditcard.csv` file in git.
+- **Live Render URL**: `https://fraudshield-ai.onrender.com` *(update with your deployed Render service URL after deploying)*
+
+---
+
+## 8. Dashboard Screenshots
+
+Add screenshots of your running dashboard in `docs/screenshots/` after running `python train_model.py` and `streamlit run app.py`:
+- Overview Page (`Page 1`)
+- Exploratory Data Analysis (`Page 2`)
+- Model Evaluation & Threshold Analysis (`Page 4`)
+- Real-Time Fraud Prediction & SHAP Explanation (`Page 5`)
+
+---
+
+## 9. Future Improvements
+
+- Cost-sensitive thresholding tied directly to chargeback recovery vs. manual review cost
+- Temporal & cardholder velocity feature engineering for non-anonymized production streams
+- Data drift & probability calibration monitoring (PSI / Brier score tracking)
+- Automated scheduled retraining pipelines on newly confirmed fraud labels

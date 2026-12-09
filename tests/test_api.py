@@ -5,7 +5,6 @@ Unit tests for the Financial Fraud Detection FastAPI application.
 Mocks the ModelLoader so tests run without trained model files.
 """
 
-import pytest
 import numpy as np
 from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
