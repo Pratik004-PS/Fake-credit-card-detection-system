@@ -152,31 +152,7 @@ streamlit run app.py
 
 ---
 
-## 7. Render Deployment
-
-This repository includes `render.yaml` configured for Python `3.11.9` and Render Web Services:
-
-- **Build Command**: `pip install --upgrade pip && pip install -r requirements.txt`
-- **Start Command**:
-  ```bash
-  streamlit run app.py --server.port $PORT --server.address 0.0.0.0
-  ```
-- **Pre-trained Artifacts**: Commit the generated `models/` artifacts (`best_model.joblib`, `scaler.joblib`, `evaluation_results.json`, `eda_summary.json`, `preprocessing_summary.json`, `sample_transactions.csv`, `model_comparison.csv`, `threshold_analysis.csv`, `feature_importance.csv`) before pushing to GitHub so Render loads models immediately without retraining at startup or requiring the large `creditcard.csv` file in git.
-- **Live Render URL**: `https://fraudshield-ai.onrender.com` *(update with your deployed Render service URL after deploying)*
-
----
-
-## 8. Dashboard Screenshots
-
-Add screenshots of your running dashboard in `docs/screenshots/` after running `python train_model.py` and `streamlit run app.py`:
-- Overview Page (`Page 1`)
-- Exploratory Data Analysis (`Page 2`)
-- Model Evaluation & Threshold Analysis (`Page 4`)
-- Real-Time Fraud Prediction & SHAP Explanation (`Page 5`)
-
----
-
-## 9. Future Improvements
+## 5. Future Improvements
 
 - Cost-sensitive thresholding tied directly to chargeback recovery vs. manual review cost
 - Temporal & cardholder velocity feature engineering for non-anonymized production streams
