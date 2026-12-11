@@ -107,7 +107,20 @@ All 6 models are cross-validated (`StratifiedKFold`) using leakage-free `imblear
 ### E. Model Evaluation & Selection (`model_evaluation.py`)
 - Metrics tracked: **Accuracy**, **Precision**, **Recall**, **F1-Score**, **ROC-AUC**, **Average Precision (PR-AUC)**.
 - Best model is selected primarily by **PR-AUC** (with **F1-Score** and **Fraud Recall** as tie-breakers).
-- After running `python train_model.py`, exact benchmark tables, confusion matrices, ROC/PR curves, threshold sweeps, and feature importances are saved in `models/model_comparison.csv` and `models/evaluation_results.json` and displayed live on Page 4.
+
+### Verified Dataset & Benchmark Results
+- **Dataset Audited (`data/creditcard.csv`)**: **284,807** rows × **31** columns (`0` missing values, **1,081** exact duplicates removed prior to splitting → **283,726** clean rows).
+- **Class Imbalance**: **284,315** Genuine vs. **492** Fraudulent (**0.1727%** fraud rate) in raw data; **56,746** held-out test rows (**56,651** genuine, **95** fraud).
+- **Top Features by Importance**: `V14` (`0.2011`), `V10` (`0.1593`), `V17` (`0.1258`), `V12` (`0.1161`), `V16` (`0.0723`).
+
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | CV PR-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest** *(Selected, thr=0.75)* | 0.99933 | **0.82759** | 0.75789 | **0.79121** | **0.97729** | **0.81239** | 0.83317 |
+| **XGBoost** | 0.99912 | 0.71845 | 0.77895 | 0.74747 | 0.97582 | 0.80365 | **0.84079** |
+| **Logistic Regression** | 0.99595 | 0.26804 | **0.82105** | 0.40415 | 0.96607 | 0.68746 | 0.75407 |
+| **Support Vector Machine** | 0.99533 | 0.23765 | 0.81053 | 0.36754 | 0.96381 | 0.68448 | 0.75704 |
+| **Decision Tree** | 0.99644 | 0.29344 | 0.80000 | 0.42938 | 0.92673 | 0.61219 | 0.65637 |
+| **K-Nearest Neighbors** | 0.99813 | 0.46626 | 0.80000 | 0.58915 | 0.90999 | 0.55485 | 0.65203 |
 
 ---
 
